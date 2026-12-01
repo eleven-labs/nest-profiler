@@ -1,0 +1,130 @@
+name: NestJS next major
+
+# Tests the packages against the next NestJS major as soon as a release of it reaches npm, alpha
+# included. NestJS 12 published its first alpha in March 2026 and its stable release on 27 August:
+# testing the prereleases leaves months to fix what breaks and widen the peer ranges, instead of
+# blocking users on the profiler once the stable version is out.
+on:
+  schedule:
+    # Every Monday at 06:00 UTC.
+    - cron: '0 6 * * 1'
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Exact @nestjs/core version to test (defaults to the newest above the lockfile's major)
+        required: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: nestjs-next
+  cancel-in-progress: true
+
+jobs:
+  detect:
+    name: Find the next NestJS major
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      version: ${{ steps.find.outputs.version }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: 24
+
+      # The lockfile's major is the `@nestjs/core` dev dependency of the core package. Any published
+      # version above it, prerelease or stable, is the next major: take the newest.
+      - name: Find the newest @nestjs/core above the current major
+        id: find
+        env:
+          REQUESTED: ${{ inputs.version }}
+        run: |
+          set -euo pipefail
+          if [ -n "${REQUESTED:-}" ]; then
+            version="$REQUESTED"
+          else
+            current=$(node -p "require('./packages/nest-profiler/package.json').devDependencies['@nestjs/core'].replace(/^\D*/, '').split('.')[0]")
+            version=$(npm view @nestjs/core versions --json | node -e "
+              const current = Number(process.argv[1]);
+              const versions = JSON.parse(require('fs').readFileSync(0, 'utf8'))
+                .filter((v) => Number(v.split('.')[0]) > current);
+              const key = (v) => {
+                const [core, pre = ''] = v.split('-');
+                return [...core.split('.').map(Number), pre];
+              };
+              versions.sort((a, b) => {
+                const [x, y] = [key(a), key(b)];
+                for (let i = 0; i < 3; i++) if (x[i] !== y[i]) return x[i] - y[i];
+                // A stable release sorts after its prereleases.
+                if (x[3] === '' || y[3] === '') return x[3] === '' ? 1 : -1;
+                return x[3].localeCompare(y[3], 'en', { numeric: true });
+              });
+              process.stdout.write(versions.at(-1) ?? '');
+            " "$current")
+          fi
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          if [ -n "$version" ]; then
+            echo "Testing NestJS $version." >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "No NestJS release above ${current} on npm yet: nothing to test." >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+  test:
+    name: Test against NestJS ${{ needs.detect.outputs.version }}
+    needs: detect
+    if: needs.detect.outputs.version != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v6
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      # Pins the framework packages to that exact version; the other @nestjs/* packages keep the
+      # lockfile's versions until they publish their own release of the new major.
+      - name: Switch to NestJS ${{ needs.detect.outputs.version }}
+        run: pnpm nestjs:use "${{ needs.detect.outputs.version }}" && pnpm install --no-frozen-lockfile
+
+      - name: Typecheck packages
+        run: pnpm typecheck --filter='./packages/*'
+
+      - name: Test packages
+        run: pnpm test --filter='./packages/*'
+
+      # The peer ranges decide whether users can install the profiler next to the new major.
+      - name: Report the peer ranges
+        if: always()
+        env:
+          VERSION: ${{ needs.detect.outputs.version }}
+        run: |
+          node -e "
+            const { readdirSync, readFileSync } = require('fs');
+            const major = process.env.VERSION.split('.')[0];
+            const rejecting = readdirSync('packages')
+              .filter((dir) => dir.startsWith('nest-profiler'))
+              .map((dir) => JSON.parse(readFileSync('packages/' + dir + '/package.json', 'utf8')))
+              .filter((pkg) => !new RegExp('\\\\^' + major + '\\\\.').test(pkg.peerDependencies?.['@nestjs/core'] ?? ''))
+              .map((pkg) => '- ' + pkg.name);
+            console.log('### Peer ranges\\n');
+            console.log(
+              rejecting.length > 0
+                ? 'These packages do not accept @nestjs/core ' + major + ' in their peer ranges yet:\\n\\n' + rejecting.join('\\n')
+                : 'Every package accepts @nestjs/core ' + major + '.',
+            );
+          " >> "$GITHUB_STEP_SUMMARY"
