@@ -53,7 +53,13 @@ See [Getting started](https://nest-profiler.eleven-labs.com/docs/getting-started
 
 ## Installation
 
-Packages are published to the public **npm** registry, no authentication required. The profiler is a development tool: install it as a **dev dependency**, so production never installs it:
+Packages are published to the public **npm** registry, no authentication required. In an application created with `nest new`, one command sets the profiler up and wires the collectors matching your dependencies:
+
+```bash
+nest add @eleven-labs/nest-profiler
+```
+
+To set it up by hand, install it as a **dev dependency**: the profiler is a development tool, so production never installs it:
 
 ```bash
 pnpm add -D @eleven-labs/nest-profiler nestjs-cls

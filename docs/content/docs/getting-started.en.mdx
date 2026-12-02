@@ -15,6 +15,24 @@ description: Install and configure @eleven-labs/nest-profiler in a NestJS 11 or 
 - A NestJS 11 or 12 application, CommonJS or ESM. The profiler packages ship both builds: a CommonJS application requires the CommonJS one, an ESM application imports the ESM one. NestJS 12 ships its packages as ESM, but [moving the application to ESM is optional](https://docs.nestjs.com/migration-guide#esm-packages): a CommonJS application loads them through Node's `require()` of ES modules (Node.js 22.12 or newer), and so does the profiler's CommonJS build. See [Troubleshooting](/docs/troubleshooting#err_require_esm-on-nestjs-12).
 - Any package manager (the examples below use `pnpm`; `npm` and `yarn` work too)
 
+## Set it up with `nest add`
+
+In an application created with `nest new`, one command does the setup this guide describes:
+
+```bash
+nest add @eleven-labs/nest-profiler
+```
+
+It installs the profiler as a dev dependency with `nestjs-cls`, adds the dev entrypoint (`main-dev.ts`, `app.dev.module.ts`, `profiling/profiling.module.ts`), moves the code of `main.ts` into a shared `bootstrap.ts`, keeps the dev files out of `tsconfig.build.json` and points `start:dev` at the dev entrypoint. It also wires the collectors matching your dependencies: TypeORM, MikroORM, Mongoose, HTTP clients, validation, config, auth, cache, GraphQL, RabbitMQ, Pub/Sub and event emitter.
+
+| Option             | Effect                                                                                                     |
+| ------------------ | ---------------------------------------------------------------------------------------------------------- |
+| `--collectors=a,b` | Wire these collectors instead of the detected ones (`routes` is only added this way), or none with `none`. |
+| `--skip-install`   | Edit `package.json` without installing the packages.                                                       |
+| `--dry-run`        | List the files that would change, without writing them.                                                    |
+
+`nest add` only rewrites a `main.ts` it fully understands: imports, one `async function` calling `NestFactory.create()`, and the call to that function. Any other `main.ts` is left untouched, and the command says which step to finish by hand, as described below. Profiling `nest-commander` commands also takes a few manual steps: see the [commander tutorial](/docs/tutorials/commander-collector).
+
 ## Installation
 
 Install the profiler as a **dev dependency** — it is a development tool, and this keeps it out of your production install entirely:

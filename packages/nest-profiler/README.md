@@ -28,6 +28,14 @@
 
 ## Installation
 
+In an application created with `nest new`, one command installs the profiler, adds the dev entrypoint below and wires the collectors matching your dependencies:
+
+```bash
+nest add @eleven-labs/nest-profiler
+```
+
+To set it up by hand:
+
 ```bash
 pnpm add -D @eleven-labs/nest-profiler nestjs-cls
 ```

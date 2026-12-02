@@ -1,0 +1,9 @@
+{
+  "schematics": {
+    "nest-add": {
+      "description": "Set up the profiler in a NestJS application: a dev-only entrypoint and the collectors matching its dependencies.",
+      "factory": "../dist/schematics/nest-add/index#nestAdd",
+      "schema": "./nest-add/schema.json"
+    }
+  }
+}

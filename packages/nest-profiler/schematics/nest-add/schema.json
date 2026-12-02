@@ -1,0 +1,21 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema",
+  "$id": "NestProfilerNestAdd",
+  "title": "nest add @eleven-labs/nest-profiler",
+  "type": "object",
+  "properties": {
+    "sourceRoot": {
+      "type": "string",
+      "description": "Source root of the application. Defaults to the sourceRoot of nest-cli.json, or src."
+    },
+    "collectors": {
+      "type": "string",
+      "description": "Comma-separated collectors to wire (typeorm, mikro-orm, mongoose, http, validator, config, auth, cache, graphql, rabbitmq, pubsub, event-emitter, routes), or none. Detected from package.json when omitted."
+    },
+    "skipInstall": {
+      "type": "boolean",
+      "description": "Do not install the packages added to package.json.",
+      "default": false
+    }
+  }
+}
