@@ -129,6 +129,10 @@ Breaking changes ship as a **major** with a `BREAKING:` note in the changeset bo
 
 npm uses `versioning-strategy: increase-if-necessary`: a bump that still satisfies the declared range only touches the lockfile. Dependabot PRs therefore need no changeset and trigger no release — consumers already receive in-range versions of a package's `dependencies` (only `ejs` in the core today) on their next install, since the lockfile is not published. Add a changeset by hand (usually `patch`) only when a published package's range moves: a major of a runtime dependency, or raising its floor to exclude a vulnerable version. Peer ranges are never bumped by Dependabot; widening one (a new NestJS major, say) is a deliberate change with its own changeset.
 
+### Next NestJS major
+
+`nestjs-next.yml` runs every Monday (and on demand). It looks for a `@nestjs/core` release above the lockfile's major, prerelease included, and when there is one it typechecks and tests the packages against it, with `pnpm nestjs:use <version>` pinning the framework packages. A scheduled run notifies by email when it fails. Its summary lists the packages whose `@nestjs/core` peer range does not accept the new major yet. While the run stays green on the prereleases, widen the peer ranges (with a changeset) when the stable release comes out. Locally: `pnpm nestjs:use 13.0.0-alpha.1 && pnpm install --no-frozen-lockfile`.
+
 ## Docs deployment
 
 `docs/` is a standalone Fumadocs (Next.js) app deployed by **Vercel's Git integration** — there is no workflow in this repo. It releases independently of the packages. Validate locally with `pnpm docs:build`.
