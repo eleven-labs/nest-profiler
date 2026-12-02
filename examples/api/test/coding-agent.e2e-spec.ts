@@ -49,8 +49,8 @@ function scriptedHarness(): HarnessV1 {
         isResume: false,
         doPromptTurn: ({ emit }: { emit: Emit }) => {
           let submit: Submit = () => undefined;
-          const conventions = new Promise<void>((resolve) => {
-            submit = () => resolve();
+          const conventions = new Promise<{ output: unknown }>((resolve) => {
+            submit = resolve;
           });
           const done = (async () => {
             await Promise.resolve();
@@ -62,7 +62,15 @@ function scriptedHarness(): HarnessV1 {
               input: JSON.stringify({ language: 'typescript' }),
               providerExecuted: false,
             });
-            await conventions;
+            // The runtime echoes the host tool's result back, as Claude Code does once the bridge
+            // has handed it over: the harness keeps the step open until that echo arrives.
+            const { output } = await conventions;
+            emit({
+              type: 'tool-result',
+              toolCallId: 'host-1',
+              toolName: 'houseConventions',
+              result: output,
+            });
             emit({
               type: 'tool-call',
               toolCallId: 'builtin-1',

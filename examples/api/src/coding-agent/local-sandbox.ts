@@ -1,12 +1,19 @@
-import { spawn } from 'node:child_process';
+import { spawn as spawnChild } from 'node:child_process';
 import type { ChildProcess } from 'node:child_process';
 import { randomUUID } from 'node:crypto';
-import { mkdir, readFile, writeFile } from 'node:fs/promises';
+import { mkdir, readdir, readFile, stat, unlink, writeFile } from 'node:fs/promises';
 import { createServer } from 'node:net';
 import type { AddressInfo } from 'node:net';
 import { dirname, resolve } from 'node:path';
-import { Readable } from 'node:stream';
+import { Readable, Writable } from 'node:stream';
 import type { HarnessV1NetworkSandboxSession as Sandbox } from '@ai-sdk/harness';
+import type {
+  Experimental_SandboxProcess as SandboxProcess,
+  Experimental_SandboxSpawnOptions as SpawnOptions,
+  Experimental_SandboxSpawnOptionsWithoutStdin as SpawnOptionsWithoutStdin,
+  Experimental_SandboxSpawnOptionsWithStdin as SpawnOptionsWithStdin,
+  Experimental_WritableSandboxProcess as WritableSandboxProcess,
+} from '@ai-sdk/provider-utils';
 
 /** A free local port, for the bridge the harness talks to its runtime through. */
 function freePort(): Promise<number> {
@@ -17,6 +24,14 @@ function freePort(): Promise<number> {
     });
   });
 }
+
+/** Resolves with `missing` when the path does not exist, and rethrows any other error. */
+const unlessMissing =
+  <T>(missing: T) =>
+  (error: NodeJS.ErrnoException): T => {
+    if (error.code === 'ENOENT') return missing;
+    throw error;
+  };
 
 /** Resolves with the exit code once the process has exited. */
 const exitOf = (child: ChildProcess): Promise<{ exitCode: number }> =>
@@ -46,22 +61,40 @@ export class LocalSandbox implements Sandbox {
     return new LocalSandbox(directory, [await freePort()]);
   }
 
-  readonly spawn: Sandbox['spawn'] = ({ command, workingDirectory = '.', env }) => {
-    const child = spawn(command, {
+  /**
+   * Standard input stays open, and is exposed on the handle, only when `stdin` is `true`: otherwise
+   * it is closed, so a command that reads it gets end-of-file instead of hanging.
+   */
+  spawn(options: SpawnOptionsWithStdin): Promise<WritableSandboxProcess>;
+  spawn(options: SpawnOptionsWithoutStdin): Promise<SandboxProcess>;
+  spawn(options: SpawnOptions): Promise<SandboxProcess | WritableSandboxProcess>;
+  spawn({
+    command,
+    workingDirectory = '.',
+    env,
+    stdin = false,
+  }: SpawnOptions): Promise<SandboxProcess | WritableSandboxProcess> {
+    const child = spawnChild(command, {
       shell: true,
       cwd: this.path(workingDirectory),
       env: { ...process.env, ...env },
     });
+    if (!stdin) child.stdin.end();
     this.children.add(child);
     const exited = exitOf(child).finally(() => this.children.delete(child));
-    return Promise.resolve({
+    const handle: SandboxProcess = {
       pid: child.pid,
       stdout: Readable.toWeb(child.stdout) as ReadableStream<Uint8Array>,
       stderr: Readable.toWeb(child.stderr) as ReadableStream<Uint8Array>,
       wait: () => exited,
       kill: () => Promise.resolve(void child.kill()),
-    });
-  };
+    };
+    return Promise.resolve(
+      stdin
+        ? { ...handle, stdin: Writable.toWeb(child.stdin) as WritableStream<Uint8Array> }
+        : handle,
+    );
+  }
 
   readonly run: Sandbox['run'] = async (options) => {
     const process = await this.spawn(options);
@@ -101,6 +134,34 @@ export class LocalSandbox implements Sandbox {
 
   readonly writeTextFile: Sandbox['writeTextFile'] = ({ path, content }) =>
     this.writeBinaryFile({ path, content: new TextEncoder().encode(content) });
+
+  readonly stat: Sandbox['stat'] = ({ path }) =>
+    stat(this.path(path)).then(
+      (stats) => ({
+        type: stats.isFile() ? 'file' : stats.isDirectory() ? 'directory' : 'other',
+        size: stats.size,
+      }),
+      unlessMissing(null),
+    );
+
+  readonly listDirectory: Sandbox['listDirectory'] = ({ path }) =>
+    readdir(this.path(path), { withFileTypes: true }).then(
+      (entries) =>
+        entries.map((entry) => ({
+          name: entry.name,
+          type: entry.isSymbolicLink()
+            ? 'symlink'
+            : entry.isFile()
+              ? 'file'
+              : entry.isDirectory()
+                ? 'directory'
+                : 'other',
+        })),
+      unlessMissing(null),
+    );
+
+  readonly deleteFile: Sandbox['deleteFile'] = ({ path }) =>
+    unlink(this.path(path)).then(() => true, unlessMissing(false));
 
   readonly getPortEndpoint: Sandbox['getPortEndpoint'] = ({ port, protocol = 'http' }) =>
     Promise.resolve({ url: `${protocol}://127.0.0.1:${port}` });
