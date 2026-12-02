@@ -29,6 +29,10 @@ const PACKAGES_DIR = join(process.cwd(), 'packages');
  */
 const ESM_ONLY_LIBRARY: Record<string, string> = {
   '@eleven-labs/nest-profiler-mikro-orm': '@mikro-orm/core v7',
+  // @golevelup/nestjs-rabbitmq ships CommonJS, but requires amqp-connection-manager, which requires
+  // promise-breaker 7 since its 5.0.1.
+  '@eleven-labs/nest-profiler-rabbitmq':
+    'promise-breaker 7 (required by @golevelup/nestjs-rabbitmq through amqp-connection-manager 5.0.1+)',
 };
 
 interface Manifest {
