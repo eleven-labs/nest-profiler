@@ -19,12 +19,15 @@ function isNestEsmOnly() {
 }
 
 // ESM-only dependencies: NestJS 12 (every `@nestjs/*` package), content-disposition@3 (pulled in
-// by @fastify/static) and promise-breaker@7 (pulled in by @golevelup/nestjs-rabbitmq 9.1.2+). Jest only `require()`s ESM natively when `vm.SourceTextModule` can
+// by @fastify/static), path-to-regexp@9 (pulled in by @fastify/middie 9.3.7+; the CommonJS 8.x that
+// Express uses goes through the transform too, unchanged) and promise-breaker@7 (pulled in by
+// amqp-connection-manager 5.0.1+). Jest only `require()`s ESM natively when `vm.SourceTextModule` can
 // evaluate synchronously (Node 24.9+ run with `--experimental-vm-modules`). Otherwise compile them
 // to CJS so suites still run; when Jest loads them as ESM, a CJS build would break them.
 const ESM_ONLY_DEPS = [
   ...(isNestEsmOnly() ? ['@nestjs'] : []),
   'content-disposition',
+  'path-to-regexp',
   'promise-breaker',
 ];
 const jestRequiresEsm = typeof vm.SourceTextModule?.prototype.hasAsyncGraph === 'function';
