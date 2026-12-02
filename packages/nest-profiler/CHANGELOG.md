@@ -1,5 +1,15 @@
 # @eleven-labs/nest-profiler
 
+## 1.8.0
+
+### Minor Changes
+
+- 6d8031a: Set up the profiler with `nest add @eleven-labs/nest-profiler`. In an application created with `nest new`, the command installs the profiler as a dev dependency with `nestjs-cls`, adds the dev entrypoint (`main-dev.ts`, `app.dev.module.ts`, `profiling/profiling.module.ts`), moves `main.ts` into a shared `bootstrap.ts`, keeps the dev files out of `tsconfig.build.json` and points `start:dev` at `main-dev`. It wires the collectors matching the application's dependencies, or those given with `--collectors`. A `main.ts` it cannot rewrite safely is left untouched, with the steps left to do.
+
+### Patch Changes
+
+- e656afb: Profile the root route `/` on Express 5. The profiler middleware was registered on `*path`, which path-to-regexp 8 never matches against `/`, so requests to the root of an application got no profile and no `X-Debug-Token` header. It now uses `{*path}`. Fastify was not affected.
+
 ## 1.7.0
 
 ### Patch Changes
