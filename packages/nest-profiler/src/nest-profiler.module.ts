@@ -188,7 +188,9 @@ export class ProfilerModule extends ConfigurableModuleClass implements NestModul
         { path: PROFILER_BASE_PATH, method: RequestMethod.ALL },
         { path: `${PROFILER_BASE_PATH}/*path`, method: RequestMethod.ALL },
       )
-      .forRoutes({ path: '*path', method: RequestMethod.ALL });
+      // `{*path}` rather than `*path`: Express 5 matches with path-to-regexp 8, where `*path`
+      // needs at least one character after the slash and so skips the root route `/`.
+      .forRoutes({ path: '{*path}', method: RequestMethod.ALL });
   }
 
   /**
