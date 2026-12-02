@@ -168,6 +168,9 @@ importers:
       '@ai-sdk/mcp':
         specifier: ^2.0.66
         version: 2.0.104(zod@4.6.7)
+      '@ai-sdk/provider-utils':
+        specifier: ^5.0.83
+        version: 5.0.83(zod@4.6.7)
       '@apollo/server':
         specifier: ^5.0.0
         version: 5.5.2(graphql@16.14.2)
