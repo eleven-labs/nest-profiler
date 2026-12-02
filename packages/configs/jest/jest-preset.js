@@ -18,11 +18,15 @@ function isNestEsmOnly() {
   }
 }
 
-// ESM-only dependencies: NestJS 12 (every `@nestjs/*` package) and content-disposition@3 (pulled
-// in by @fastify/static). Jest only `require()`s ESM natively when `vm.SourceTextModule` can
+// ESM-only dependencies: NestJS 12 (every `@nestjs/*` package), content-disposition@3 (pulled in
+// by @fastify/static) and promise-breaker@7 (pulled in by @golevelup/nestjs-rabbitmq 9.1.2+). Jest only `require()`s ESM natively when `vm.SourceTextModule` can
 // evaluate synchronously (Node 24.9+ run with `--experimental-vm-modules`). Otherwise compile them
 // to CJS so suites still run; when Jest loads them as ESM, a CJS build would break them.
-const ESM_ONLY_DEPS = [...(isNestEsmOnly() ? ['@nestjs'] : []), 'content-disposition'];
+const ESM_ONLY_DEPS = [
+  ...(isNestEsmOnly() ? ['@nestjs'] : []),
+  'content-disposition',
+  'promise-breaker',
+];
 const jestRequiresEsm = typeof vm.SourceTextModule?.prototype.hasAsyncGraph === 'function';
 const compileEsmOnlyDeps = !jestRequiresEsm;
 // pnpm stores `@scope/name@x` under `.pnpm/@scope+name@x/node_modules/@scope/name`: match both.
