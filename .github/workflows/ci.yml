@@ -58,8 +58,9 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # The lockfile tracks NestJS 12, run on every supported Node version.
-        node-version: [22, 24, 26]
+        # The lockfile tracks NestJS 12. Node 22 stays in engines until its end of life (April 2027)
+        # but is no longer tested: the matrix covers the active and current LTS lines.
+        node-version: [24, 26]
         nestjs: [12]
         # NestJS 11 compatibility does not depend on the Node version: a single lane covers it.
         include:
@@ -129,7 +130,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # Single Node version: unit tests cover 22/24/26; 24 is the floor for require(esm) (mikro-orm v7 ESM).
+        # Single Node version: unit tests cover 24/26; 24 is the floor for require(esm) (mikro-orm v7 ESM).
         node-version: [24]
         sql-orm: [typeorm, mikro-orm]
         nestjs: [12]
