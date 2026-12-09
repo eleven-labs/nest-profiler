@@ -46,6 +46,26 @@ The suite is a Changesets `linked` group: **only the packages that actually chan
 
 The group still guarantees alignment where it matters. Every collector peer-depends on the core with a caret range, so a core `major` takes the whole suite out of range: the 13 collectors are released alongside it, land on the same new major, and get their peer rewritten. A core `patch` or `minor` stays in range and releases the core alone.
 
+### Release token
+
+The release workflow opens the version PR with the token of a GitHub App, not with `GITHUB_TOKEN`: GitHub starts no workflow on the events `GITHUB_TOKEN` causes, so a version PR opened with it never gets its required checks (`CI`, `Package and docs quality checks`, `Semantic PR title`…). The App's token is made for each run, scoped to this repository, and revoked when the job ends. The App also authors the version commit, the tags and the GitHub releases. npm does not use it: the publish authenticates through trusted publishing (OIDC).
+
+One-time setup:
+
+1. On GitHub, **eleven-labs → Settings → Developer settings → GitHub Apps → New GitHub App**. Turn the webhook off, and give it two repository permissions: **Contents: Read and write** and **Pull requests: Read and write**. Let it be installed on this account only.
+2. On the App's page, note its **Client ID** (not its App ID), and generate a **private key**: a `.pem` file is downloaded.
+3. **Install App**, on this repository only.
+4. Give the repository the variable `RELEASE_APP_CLIENT_ID` and the secret `RELEASE_APP_PRIVATE_KEY`, the whole file, its `BEGIN` and `END` lines included. Then delete the file.
+
+   ```bash
+   gh variable set RELEASE_APP_CLIENT_ID --body <client-id>
+   gh secret set RELEASE_APP_PRIVATE_KEY < release-app.private-key.pem
+   ```
+
+To replace the key, generate another one on the App's page, set the secret again, then delete the old key there.
+
+The workflow has no other token to fall back to: without the variable, the secret or the App's installation, the release fails at `Create the release token`, before anything is published.
+
 ### Alpha / beta prereleases
 
 Same pipeline, in prerelease mode:
