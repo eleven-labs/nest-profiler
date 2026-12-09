@@ -1,6 +1,6 @@
 {
   "name": "@eleven-labs/nest-profiler-storage",
-  "version": "0.0.0",
+  "version": "1.8.0",
   "description": "Provider-agnostic object-storage collector for @eleven-labs/nest-profiler — pluggable Google Cloud Storage / Amazon S3 instrumentations",
   "keywords": [
     "nestjs",

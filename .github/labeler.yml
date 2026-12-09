@@ -90,6 +90,11 @@
       - any-glob-to-any-file:
           - 'packages/nest-profiler-pubsub/**'
 
+'package: nest-profiler-storage':
+  - changed-files:
+      - any-glob-to-any-file:
+          - 'packages/nest-profiler-storage/**'
+
 'package: nest-profiler-routes':
   - changed-files:
       - any-glob-to-any-file:

@@ -10,7 +10,7 @@
     },
     "collectors": {
       "type": "string",
-      "description": "Comma-separated collectors to wire (typeorm, mikro-orm, mongoose, http, validator, config, auth, cache, graphql, rabbitmq, pubsub, event-emitter, routes), or none. Detected from package.json when omitted."
+      "description": "Comma-separated collectors to wire (typeorm, mikro-orm, mongoose, http, validator, config, auth, cache, graphql, rabbitmq, pubsub, storage, event-emitter, routes), or none. Detected from package.json when omitted."
     },
     "skipInstall": {
       "type": "boolean",

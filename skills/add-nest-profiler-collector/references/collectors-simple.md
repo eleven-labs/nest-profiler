@@ -1,6 +1,6 @@
-# Remaining collectors — Cache · GraphQL · Commander · Routes · RabbitMQ · Pub/Sub
+# Remaining collectors — Cache · GraphQL · Commander · Routes · RabbitMQ · Pub/Sub · Storage
 
-Mostly `enabled`-only collectors: for these the main decision is simply **whether to include them**. RabbitMQ and Pub/Sub are the exceptions with capture options. All are registered in the `ProfilingModule` bundle (see `collectors-matrix.md`).
+Mostly `enabled`-only collectors: for these the main decision is simply **whether to include them**. RabbitMQ, Pub/Sub and Storage are the exceptions with capture options. All are registered in the `ProfilingModule` bundle (see `collectors-matrix.md`).
 
 ---
 
@@ -122,6 +122,33 @@ RabbitMqPublishCollectorModule.forRoot(),
 ```ts
 // in ProfilingModule's imports:
 PubSubPublishCollectorModule.forRoot(),
+```
+
+---
+
+## Storage — `@eleven-labs/nest-profiler-storage`
+
+- **Peers:** `nestjs-cls@^6 || ^7`; optional `@google-cloud/storage@^7` (for `/gcs`) and `@aws-sdk/client-s3@^3` (for `/s3`).
+- **Module:** `StorageCollectorModule` (`forRoot` + `forRootAsync`), with one instrumentation per storage SDK in `instrumentations`, imported from its subpath: `GcsInstrumentation` from `/gcs`, `S3Instrumentation` from `/s3`. Nothing is instrumented unless listed.
+- **Placement:** the `ProfilingModule` bundle; the app keeps its `Storage` / `S3Client` where it is.
+- **Behaviour:** patches `File` / `Bucket` (GCS) and `S3Client.send` (S3, and S3-compatible APIs) for a **Storage** panel listing each call: operation (`read`, `write`, `delete`, `exists`, `metadata`, `list`, `copy`, `move`), bucket, key, size, content type, metadata, duration, outcome. Only the call the app made is recorded, not the client's own nested calls. Any other provider records through the exported `StorageProfilerRecorder`.
+- **⚠️ Gotcha:** streams (`createReadStream`, `createWriteStream`) are not recorded, and the body of an S3 `GetObject` is never read. Ask whether to enable `captureContent` (off by default): it keeps the UTF-8 text written or read, capped at `maxContentLength` (4096) — binary content is listed with its size only.
+- Docs: <https://nest-profiler.eleven-labs.com/docs/packages/nest-profiler-storage>
+
+| Option              | Type      | Default | Notes                                                            |
+| ------------------- | --------- | ------- | ---------------------------------------------------------------- |
+| `enabled`           | `boolean` | `true`  | Synchronous.                                                     |
+| `instrumentations`  | `Type[]`  | `[]`    | build-time; `GcsInstrumentation`, `S3Instrumentation` or custom. |
+| `captureMetadata`   | `boolean` | `true`  | secret-looking keys masked.                                      |
+| `captureContent`    | `boolean` | `false` | UTF-8 text only; dev only.                                       |
+| `maxContentLength`  | `number`  | `4096`  | `0` keeps all — mind the profile size.                           |
+| `slowThreshold`     | `number`  | `300`   | —                                                                |
+| `nPlusOneThreshold` | `number`  | `2`     | same operation on the same object.                               |
+| `chattyThreshold`   | `number`  | `20`    | —                                                                |
+
+```ts
+// in ProfilingModule's imports:
+StorageCollectorModule.forRoot({ instrumentations: [GcsInstrumentation] }),
 ```
 
 ---

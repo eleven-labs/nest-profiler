@@ -111,6 +111,34 @@ export const COLLECTORS: readonly CollectorDefinition[] = [
     'RabbitMqPublishCollectorModule',
   ]),
   simple('pubsub', hasAll('@google-cloud/pubsub'), ['PubSubPublishCollectorModule']),
+  {
+    id: 'storage',
+    packageName: '@eleven-labs/nest-profiler-storage',
+    versionRange: VERSION_RANGE,
+    detect: hasAny('@google-cloud/storage', '@aws-sdk/client-s3'),
+    wire: (dependencies) => {
+      // One instrumentation per storage SDK the application depends on: each subpath imports
+      // its SDK, so wiring one the application lacks would not compile.
+      const imports: Record<string, readonly string[]> = {
+        '@eleven-labs/nest-profiler-storage': ['StorageCollectorModule'],
+      };
+      const instrumentations: string[] = [];
+      if (dependencies.has('@google-cloud/storage')) {
+        imports['@eleven-labs/nest-profiler-storage/gcs'] = ['GcsInstrumentation'];
+        instrumentations.push('GcsInstrumentation');
+      }
+      if (dependencies.has('@aws-sdk/client-s3')) {
+        imports['@eleven-labs/nest-profiler-storage/s3'] = ['S3Instrumentation'];
+        instrumentations.push('S3Instrumentation');
+      }
+      return {
+        imports,
+        modules: [
+          `StorageCollectorModule.forRoot({ instrumentations: [${instrumentations.join(', ')}] })`,
+        ],
+      };
+    },
+  },
   simple('event-emitter', hasAll('@nestjs/event-emitter'), ['EventEmitterCollectorModule']),
   // Opt-in panel listing the application's routes: never detected, only added on request.
   simple('routes', () => false, ['RoutesCollectorModule']),

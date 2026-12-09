@@ -48,6 +48,9 @@ flag_management:
     - name: nest-profiler-pubsub
       paths:
         - packages/nest-profiler-pubsub/
+    - name: nest-profiler-storage
+      paths:
+        - packages/nest-profiler-storage/
     - name: nest-profiler-typeorm
       paths:
         - packages/nest-profiler-typeorm/
