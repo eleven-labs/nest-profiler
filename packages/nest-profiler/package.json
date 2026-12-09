@@ -129,7 +129,7 @@
     "coverageDirectory": "coverage"
   },
   "dependencies": {
-    "ejs": "^6.0.1"
+    "ejs": "^7.0.2"
   },
   "author": {
     "name": "Fabien Pasquet",
