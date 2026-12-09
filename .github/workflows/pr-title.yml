@@ -3,8 +3,10 @@ name: PR title
 # The repo squash-merges, so the PR title becomes the commit subject on main.
 # commitlint (in ci.yml) only validates the individual PR commits, not the squash
 # title — this gate keeps the squashed Conventional Commit valid.
+# `pull_request` rather than `pull_request_target`: GitHub blocks the latter by default
+# on public repositories, and reading the title needs no write access, even from a fork.
 on:
-  pull_request_target:
+  pull_request:
     types: [opened, edited, reopened, synchronize]
 
 permissions:
