@@ -35,6 +35,11 @@
       - any-glob-to-any-file:
           - 'packages/nest-profiler/**'
 
+'package: nest-profiler-ai':
+  - changed-files:
+      - any-glob-to-any-file:
+          - 'packages/nest-profiler-ai/**'
+
 'package: nest-profiler-auth':
   - changed-files:
       - any-glob-to-any-file:
