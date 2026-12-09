@@ -1,8 +1,5 @@
 version: 2
 
-# One grouped PR per ecosystem and per week. When a single dependency breaks the
-# group, comment `@dependabot ignore <name>` on the PR to regenerate it without
-# that dependency instead of splitting the group.
 updates:
   - package-ecosystem: 'github-actions'
     directory: '/'
@@ -20,6 +17,9 @@ updates:
       github-actions:
         patterns:
           - '*'
+        update-types:
+          - 'minor'
+          - 'patch'
 
   - package-ecosystem: 'npm'
     directory: '/'
@@ -27,36 +27,28 @@ updates:
       interval: 'weekly'
       time: '08:00'
       timezone: 'Europe/Paris'
-    # Keep the declared ranges (^x.y.z) as long as the new version satisfies them:
-    # minor/patch updates only touch the lockfile. A published range only moves
-    # when it has to, and that change then needs a changeset.
+    # Keep the declared ranges (^x.y.z) as long as the new version satisfies them: a published
+    # range only moves when it has to, and that change then needs a changeset.
     versioning-strategy: 'increase-if-necessary'
     open-pull-requests-limit: 5
     commit-message:
       prefix: 'chore'
       include: 'scope'
-    # Supply-chain guard: skip releases younger than a week. Security updates
-    # are not delayed by the cooldown.
     cooldown:
-      default-days: 7
+      semver-minor-days: 7
+      semver-patch-days: 7
     labels:
       - 'dependencies'
     ignore:
-      # @types/node tracks the lowest supported Node major (engines.node).
-      - dependency-name: '@types/node'
+      - dependency-name: '*'
         update-types:
           - 'version-update:semver-major'
+    # One pull request a week for every minor and patch update: fewer to review, and no two of them
+    # rewriting pnpm-lock.yaml side by side, which auto-merge would merge one after the other.
     groups:
-      # Majors stay out of the group: one PR each, never auto-merged.
       npm:
-        applies-to: 'version-updates'
         patterns:
           - '*'
         update-types:
           - 'minor'
           - 'patch'
-
-      security:
-        applies-to: 'security-updates'
-        patterns:
-          - '*'
