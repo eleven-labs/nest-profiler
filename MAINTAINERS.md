@@ -46,6 +46,26 @@ The suite is a Changesets `linked` group: **only the packages that actually chan
 
 The group still guarantees alignment where it matters. Every collector peer-depends on the core with a caret range, so a core `major` takes the whole suite out of range: the 13 collectors are released alongside it, land on the same new major, and get their peer rewritten. A core `patch` or `minor` stays in range and releases the core alone.
 
+### Release token
+
+The release workflow opens the version PR with the token of a GitHub App, not with `GITHUB_TOKEN`: GitHub starts no workflow on the events `GITHUB_TOKEN` causes, so a version PR opened with it never gets its required checks (`CI`, `Package and docs quality checks`, `Semantic PR title`…). The App's token is made for each run, scoped to this repository, and revoked when the job ends. The App also authors the version commit, the tags and the GitHub releases. npm does not use it: the publish authenticates through trusted publishing (OIDC).
+
+One-time setup:
+
+1. On GitHub, **eleven-labs → Settings → Developer settings → GitHub Apps → New GitHub App**. Turn the webhook off, and give it two repository permissions: **Contents: Read and write** and **Pull requests: Read and write**. Let it be installed on this account only.
+2. On the App's page, note its **Client ID** (not its App ID), and generate a **private key**: a `.pem` file is downloaded.
+3. **Install App**, on this repository only.
+4. Give the repository the variable `RELEASE_APP_CLIENT_ID` and the secret `RELEASE_APP_PRIVATE_KEY`, the whole file, its `BEGIN` and `END` lines included. Then delete the file.
+
+   ```bash
+   gh variable set RELEASE_APP_CLIENT_ID --body <client-id>
+   gh secret set RELEASE_APP_PRIVATE_KEY < release-app.private-key.pem
+   ```
+
+To replace the key, generate another one on the App's page, set the secret again, then delete the old key there.
+
+The workflow has no other token to fall back to: without the variable, the secret or the App's installation, the release fails at `Create the release token`, before anything is published.
+
 ### Alpha / beta prereleases
 
 Same pipeline, in prerelease mode:
@@ -77,15 +97,35 @@ git push                                  # CI's Release workflow then cuts the 
 
 ### First publish of a new package
 
-npm trusted publishing (OIDC) is declared per package on npmjs.com, and the package has to exist there before a trusted publisher can be attached to it. The very first version is therefore published by hand, from a maintainer's machine:
+npm trusted publishing (OIDC) is declared per package on npmjs.com, and the package has to exist there before a trusted publisher can be attached to it. A new package is therefore created on npm by hand, with an empty `0.0.0`, and its first real version is published by CI like any other. `@eleven-labs/nest-profiler-pubsub` and `@eleven-labs/nest-profiler-storage` were bootstrapped that way.
 
-```bash
-pnpm --filter <package> publish --tag <channel>   # e.g. --tag alpha
-```
+1. Merge the PR that adds the package, with its changeset. Do not merge the version PR yet.
+2. From an empty folder, outside the repository, write a minimal `package.json`: the package's `name`, `"version": "0.0.0"`, `license`, and the same `repository` as the real package. Stage it, then approve it with 2FA:
 
-Then declare this repository and `release.yml` as the package's trusted publisher on npmjs.com, with dist-tag management allowed so CI can move `latest` (see below). Every release after that goes through CI with no token at all. `@eleven-labs/nest-profiler-ai@1.0.0-alpha.0` was bootstrapped that way.
+   ```bash
+   npm login
+   npm stage publish --access public    # prints the stage id; creates 0.0.0-stage on the registry
+   npm stage approve <stage-id> --otp <code>
+   ```
 
-npm assigns `latest` on a package's first-ever publish, so a package bootstrapped on a prerelease channel advertises that first alpha as `latest`, and a later publish under another dist-tag never moves it. While such a package has no stable release, `pnpm release` therefore promotes `latest` onto the version it just published, so a bare `npm install` resolves to the newest prerelease rather than to the bootstrap one; once a stable version exists it owns `latest` and the promotion stops.
+   The registry can take a few minutes to list the package after the approval.
+
+3. Declare this repository and `release.yml` as the package's trusted publisher, with **direct `npm publish` allowed**: a trusted publisher created since September 2026 only allows `npm stage publish` by default, and `pnpm release` publishes directly. Also allow dist-tag management for a package pinned to its own dist-tag (see below).
+
+   ```bash
+   npm trust github <package> --file release.yml --repo eleven-labs/nest-profiler --allow-publish --otp <code>
+   ```
+
+   A new trusted publisher expires if no publish goes through it within 2 days: merge the version PR before then.
+
+4. Merge the version PR. CI publishes the first real version with provenance, its git tag and its GitHub release.
+5. Remove the bootstrap version once the real one is on the registry, within 72 hours of its publish (npm's unpublish window). `0.0.0-stage` stays, as on every package bootstrapped this way.
+
+   ```bash
+   npm unpublish <package>@0.0.0 --otp <code>
+   ```
+
+npm assigns `latest` on a package's first-ever publish, here the `0.0.0`. A stable release takes `latest` over when CI publishes it. A package pinned to a prerelease channel never moves `latest` by itself, so while such a package has no stable release, `pnpm release` promotes `latest` onto the version it just published, so that a bare `npm install` resolves to the newest prerelease; once a stable version exists it owns `latest` and the promotion stops. The promotion only runs when every published version is a prerelease: for a pinned package, it starts with the release that follows the removal of the `0.0.0`, unless `latest` is moved by hand with `npm dist-tag add <package>@<version> latest`.
 
 ### Packages pinned to their own dist-tag
 
