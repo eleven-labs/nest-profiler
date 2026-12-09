@@ -99,7 +99,7 @@
     "@repo/jest-config": "workspace:*",
     "@repo/prettier-config": "workspace:*",
     "@repo/typescript-config": "workspace:*",
-    "@types/amqplib": "^0.10.8",
+    "@types/amqplib": "^2.2.1",
     "@types/express": "^5.0.3",
     "@types/jest": "^30.0.0",
     "@types/node": "^24.13.5",

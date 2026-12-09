@@ -293,7 +293,7 @@ importers:
         version: 7.0.187(zod@4.6.7)
       amqplib:
         specifier: ^2.0.1
-        version: 2.0.1
+        version: 2.4.3
       axios:
         specifier: ^1.20.0
         version: 1.21.1
@@ -371,8 +371,8 @@ importers:
         specifier: workspace:*
         version: link:../../packages/configs/typescript
       '@types/amqplib':
-        specifier: ^0.10.8
-        version: 0.10.8
+        specifier: ^2.2.1
+        version: 2.2.1
       '@types/express':
         specifier: ^5.0.3
         version: 5.0.6
@@ -1242,8 +1242,8 @@ importers:
         specifier: workspace:*
         version: link:../configs/typescript
       '@types/amqplib':
-        specifier: ^0.10.5
-        version: 0.10.8
+        specifier: ^2.2.1
+        version: 2.2.1
       '@types/jest':
         specifier: ^30.0.0
         version: 30.0.0
@@ -1251,8 +1251,8 @@ importers:
         specifier: ^24.13.5
         version: 24.19.4
       amqplib:
-        specifier: ^0.10.0
-        version: 0.10.9
+        specifier: ^2.4.3
+        version: 2.4.3
       jest:
         specifier: ^30.5.2
         version: 30.5.2(@types/node@24.19.4)
@@ -4305,8 +4305,9 @@ packages:
   '@tybys/wasm-util@0.10.4':
     resolution: {integrity: sha512-W3c4gRigFS0T/Ma4qIYF3GDAc5AQdHb1yL5znJT1Zv1YaD9Kitx656wBjvr19qbiosmZT8lWDM5BEMynUqX65A==}
 
-  '@types/amqplib@0.10.8':
-    resolution: {integrity: sha512-vtDp8Pk1wsE/AuQ8/Rgtm6KUZYqcnTgNvEHwzCkX8rL7AGsC6zqAfKAAJhUZXFhM/Pp++tbnUHiam/8vVpPztA==}
+  '@types/amqplib@2.2.1':
+    resolution: {integrity: sha512-P/mqQzKg3EGkgYGlYCVxukVFbUUq9tQVMACF273hSzfdh2KLa2KswNSRz/TYUxeHUDWdXlEdImMpPEtkwbSHNQ==}
+    deprecated: This is a stub types definition. amqplib provides its own type definitions, so you do not need this installed.
 
   '@types/babel__core@7.20.5':
     resolution: {integrity: sha512-qoQprZvz5wQFJwMDqeseRXWv3rqMvhgpbXFfVyWhbx9X47POIA6i/+dXefEmZKoAgOaTdaIgNSMqMIU61yRyzA==}
@@ -5022,8 +5023,8 @@ packages:
     resolution: {integrity: sha512-jwSftI4QjS3mizvnSnOrPGYiUnm1vI2OP1iXeOUz5pb74Ua0nbf6nPyyTzuiCLEE3fMpaJORXh2K/TQ08H5xGA==}
     engines: {node: '>=10'}
 
-  amqplib@2.0.1:
-    resolution: {integrity: sha512-a3P2MgfCf9nzVis12VxWEn0dS6hcqve7dlEAhXDtIWR27BlhtMkILOc+H9aeHjDi6i6r94dYKc2Kx2OFe3avvg==}
+  amqplib@2.4.3:
+    resolution: {integrity: sha512-WWdpwphKYa2UxVYXqN1QjBdgs5j7pcGPmmLqz+wcvyRdp7bsM+SWP17wMFvYepziVseGLutYsvlV7tnjg/9W0Q==}
     engines: {node: '>=18'}
 
   ansi-colors@4.1.3:
@@ -12478,9 +12479,9 @@ snapshots:
       tslib: 2.9.1
     optional: true
 
-  '@types/amqplib@0.10.8':
+  '@types/amqplib@2.2.1':
     dependencies:
-      '@types/node': 24.19.4
+      amqplib: 2.4.3
 
   '@types/babel__core@7.20.5':
     dependencies:
@@ -13150,7 +13151,7 @@ snapshots:
       buffer-more-ints: 1.0.0
       url-parse: 1.5.10
 
-  amqplib@2.0.1: {}
+  amqplib@2.4.3: {}
 
   ansi-colors@4.1.3: {}
 
