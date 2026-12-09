@@ -4,6 +4,7 @@ import type {
   RedactionQueryParamOptions,
 } from '@eleven-labs/nest-profiler';
 import type { HttpPhases } from './http-phases.interface.js';
+import type { HttpBodyCaptureOptions } from './http-body-capture.util.js';
 
 /**
  * A single outgoing HTTP request captured during a profile, surfaced in the
@@ -78,7 +79,8 @@ export interface HttpCaptureInput {
  * Capture/redaction flags shared by every instrumentation so they expose the
  * same option surface.
  */
-export interface HttpCaptureOptions extends RedactionHeaderOptions, RedactionQueryParamOptions {
+export interface HttpCaptureOptions
+  extends RedactionHeaderOptions, RedactionQueryParamOptions, HttpBodyCaptureOptions {
   /**
    * Forward the profile's trace id on every instrumented outgoing call, as a request header.
    *
@@ -104,7 +106,8 @@ export interface HttpCaptureOptions extends RedactionHeaderOptions, RedactionQue
   /**
    * Capture outgoing request body for non-GET/HEAD methods. Default: `false`
    * (symmetry with `captureResponseBody`). Enable with caution — bodies may carry
-   * secrets and can be large; captured bodies are passed through redaction.
+   * secrets and can be large; captured bodies are passed through redaction and capped at
+   * `maxBodySize`.
    */
   captureRequestBody?: boolean;
 
@@ -116,7 +119,8 @@ export interface HttpCaptureOptions extends RedactionHeaderOptions, RedactionQue
 
   /**
    * Capture incoming response body. Default: `false`.
-   * Enable with caution — response bodies can be large.
+   * Enable with caution — response bodies can be large: a body over `maxBodySize` (64 KB by
+   * default) is stored as its size and a short preview.
    */
   captureResponseBody?: boolean;
 }

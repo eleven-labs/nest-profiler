@@ -7,6 +7,7 @@ export { HTTP_COLLECTOR_OPTIONS, HTTP_INSTRUMENTATIONS } from './http-collector.
 export { HttpProfilerRecorder } from './http-profiler-recorder.service.js';
 export { HttpClientCollector } from './http-client.collector.js';
 export type { HttpInstrumentation } from './http-instrumentation.interface.js';
+export type { HttpBodyCaptureOptions } from './http-body-capture.util.js';
 export { appendHttpRequestEntry } from './append-http-request-entry.util.js';
 export { HTTP_CLIENT_REQUESTS_KEY } from './http-request.interface.js';
 export type {
