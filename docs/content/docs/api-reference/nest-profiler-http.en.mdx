@@ -141,6 +141,15 @@ Capture/redaction flags shared by every instrumentation so they expose the same 
   name="HttpCaptureOptions"
 />
 
+### HttpBodyCaptureOptions
+
+The body caps `HttpCaptureOptions` extends: `maxBodySize` and `bodyCaptureLimits`. A body over `maxBodySize` is stored as the core's truncation marker — `{ _truncated, _bytes, _preview, _note }` — the shape the profiled request's own bodies use and the one the `large-payload` rule reads the original size from.
+
+<AutoTypeTable
+  path="packages/nest-profiler-http/src/http-body-capture.util.ts"
+  name="HttpBodyCaptureOptions"
+/>
+
 ## Helpers
 
 ### appendHttpRequestEntry
@@ -216,6 +225,7 @@ import type {
   HttpRequestEntry,
   HttpCaptureInput,
   HttpCaptureOptions,
+  HttpBodyCaptureOptions,
   HttpPhases,
   HttpPhaseName,
   HttpPhaseSlot,
