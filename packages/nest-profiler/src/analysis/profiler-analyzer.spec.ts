@@ -216,6 +216,23 @@ describe('analyzeProfile', () => {
     expect(tag?.detail).toMatch(/MB payload/);
   });
 
+  it('measures a body truncated at capture by the original size it recorded', () => {
+    const profile = makeProfile();
+    const entry: TaggableEntry = { duration: 5 };
+    (entry as { responseBody?: unknown }).responseBody = {
+      _truncated: true,
+      _bytes: 36_000_000,
+      _preview: '{"items":[…',
+      _note: 'Body truncated at capture time.',
+    };
+    const collector = makeCollector('http-client', 'http', profile, [entry]);
+
+    analyzeProfile(profile, [collector], BUILTIN_PERFORMANCE_RULES);
+    const tag = entry.tags?.find((t) => t.id === 'large-payload');
+    expect(tag?.count).toBe(36_000_000);
+    expect(tag?.detail).toMatch(/^34\.3MB payload/);
+  });
+
   it('does not tag large payload when the threshold is unset', () => {
     const profile = makeProfile();
     const entry: TaggableEntry = { duration: 5 };

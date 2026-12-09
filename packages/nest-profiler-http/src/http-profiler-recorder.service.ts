@@ -7,7 +7,8 @@ import type {
   HttpCaptureOptions,
   HttpRequestEntry,
 } from './http-request.interface.js';
-import { redact, tryResolve } from '@eleven-labs/nest-profiler';
+import { tryResolve } from '@eleven-labs/nest-profiler';
+import { captureHttpBody } from './http-body-capture.util.js';
 import { appendHttpRequestEntry } from './append-http-request-entry.util.js';
 import { hasHttpPhases } from './http-phases.interface.js';
 import {
@@ -104,13 +105,13 @@ export class HttpProfilerRecorder implements OnModuleInit {
       method !== 'HEAD' &&
       input.requestBody != null
     ) {
-      entry.requestBody = redact(input.requestBody);
+      entry.requestBody = captureHttpBody(input.requestBody, input.requestHeaders, opts);
     }
     if (opts.captureResponseHeaders !== false && input.responseHeaders != null) {
       entry.responseHeaders = extractHeaders(input.responseHeaders, this.maskHeaders);
     }
     if (opts.captureResponseBody === true && input.responseBody != null) {
-      entry.responseBody = redact(input.responseBody);
+      entry.responseBody = captureHttpBody(input.responseBody, input.responseHeaders, opts);
     }
 
     this.record(entry);

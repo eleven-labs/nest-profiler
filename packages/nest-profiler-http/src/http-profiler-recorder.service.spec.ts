@@ -92,6 +92,30 @@ describe('HttpProfilerRecorder', () => {
       expect(e.responseBody).toEqual({ id: 1 });
     });
 
+    it('caps the captured bodies at maxBodySize', () => {
+      const profile = makeProfile();
+      const cls = { get: jest.fn(() => profile) } as unknown as ClsService;
+      const recorder = new HttpProfilerRecorder(recorderModuleRef(cls), {
+        captureRequestBody: true,
+        captureResponseBody: true,
+        maxBodySize: 100,
+      });
+
+      recorder.capture({
+        method: 'POST',
+        url: 'https://api.example.com/export',
+        startedAt: 1,
+        duration: 5,
+        requestBody: { name: 'alice' },
+        responseHeaders: { 'content-length': '36000000' },
+        responseBody: { items: [{ id: 1 }] },
+      });
+
+      const e = recordedEntry(profile);
+      expect(e.requestBody).toEqual({ name: 'alice' });
+      expect(e.responseBody).toMatchObject({ _truncated: true, _bytes: 36_000_000 });
+    });
+
     it('honours disabled capture flags and the GET/HEAD request-body guard', () => {
       const profile = makeProfile();
       const cls = { get: jest.fn(() => profile) } as unknown as ClsService;

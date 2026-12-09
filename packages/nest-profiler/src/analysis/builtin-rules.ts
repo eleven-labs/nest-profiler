@@ -175,8 +175,13 @@ function httpPayloadSize(entry: HttpLikeEntry): number {
   };
   // Plain stringify for a true size measurement — unlike safeStringify, it must not
   // truncate. A non-serializable body throws and falls back to the content-length header.
+  // A body truncated at capture keeps its original size in `_bytes` (see `normalizeBody`).
   const fromBody = (body: unknown): number => {
     if (body == null) return 0;
+    const truncated = body as { _truncated?: unknown; _bytes?: unknown };
+    if (truncated._truncated === true && typeof truncated._bytes === 'number') {
+      return truncated._bytes;
+    }
     try {
       return JSON.stringify(body).length;
     } catch {
