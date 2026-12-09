@@ -160,13 +160,16 @@ describe.each(cases)(
         expect(await adapter.findOne('c')).toBeDefined();
       });
 
+      // 150 saves outnumber the default cap of 100. On the file adapter each one writes the
+      // profile and the index: well under a second alone, beyond the default 5 s on a CI disk
+      // shared with every other test file.
       it('never caps the store when maxProfiles is 0', async () => {
         const adapter = await make({ maxProfiles: 0, ttl: 3600 });
         const base = Date.now();
         for (let i = 0; i < 150; i++)
           await adapter.save(makeProfile(`u-${i}`, { createdAt: base + i }));
         expect(await adapter.findAll()).toHaveLength(150);
-      });
+      }, 30_000);
     });
 
     describe('clear', () => {

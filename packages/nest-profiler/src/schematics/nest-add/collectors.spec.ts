@@ -18,7 +18,7 @@ describe('collector catalog', () => {
       expect(collector.versionRange).toBe(`^${manifest.version.split('.')[0]}.0.0`);
 
       // Every name the bundle imports is exported by the matching entry point.
-      const everything = new Set(['@nestjs/axios']);
+      const everything = new Set(['@nestjs/axios', '@google-cloud/storage', '@aws-sdk/client-s3']);
       const { imports } = collector.wire(everything);
       for (const [from, names] of Object.entries(imports)) {
         const subpath = from.slice(collector.packageName.length).replace(/^\//, '');
@@ -43,6 +43,22 @@ describe('detectCollectors', () => {
     const [http] = detectCollectors(new Set(['axios']));
     expect(http?.wire(new Set(['axios'])).modules).toEqual([
       'HttpCollectorModule.forRoot({ instrumentations: [FetchInstrumentation] })',
+    ]);
+  });
+
+  it('wires one storage instrumentation per storage SDK', () => {
+    const wiring = (deps: string[]) => {
+      const [storage] = detectCollectors(new Set(deps));
+      return storage?.wire(new Set(deps)).modules;
+    };
+    expect(wiring(['@google-cloud/storage'])).toEqual([
+      'StorageCollectorModule.forRoot({ instrumentations: [GcsInstrumentation] })',
+    ]);
+    expect(wiring(['@aws-sdk/client-s3'])).toEqual([
+      'StorageCollectorModule.forRoot({ instrumentations: [S3Instrumentation] })',
+    ]);
+    expect(wiring(['@google-cloud/storage', '@aws-sdk/client-s3'])).toEqual([
+      'StorageCollectorModule.forRoot({ instrumentations: [GcsInstrumentation, S3Instrumentation] })',
     ]);
   });
 

@@ -1,0 +1,5 @@
+{
+  "main": "../dist/s3/index.js",
+  "types": "../dist/s3/index.d.ts",
+  "sideEffects": false
+}

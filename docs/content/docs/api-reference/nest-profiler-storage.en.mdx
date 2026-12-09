@@ -1,0 +1,92 @@
+---
+title: nest-profiler-storage
+description: Types and API of the object-storage collector.
+seo:
+  title: Storage collector API reference
+  description: 'Complete API reference for @eleven-labs/nest-profiler-storage: the options, recorder, instrumentations and entry type of the collector that lists object-storage calls on Google Cloud Storage, Amazon S3 or any provider.'
+---
+
+`StorageCollectorModule` lists the calls the application makes to object storage in a **Storage** panel. The Google Cloud Storage and Amazon S3 adapters ship on subpaths; any other client records through `StorageProfilerRecorder`.
+
+## Public exports
+
+```ts
+import { StorageCollectorModule } from '@eleven-labs/nest-profiler-storage';
+import { StorageProfilerRecorder } from '@eleven-labs/nest-profiler-storage';
+import { StorageCollector } from '@eleven-labs/nest-profiler-storage';
+import {
+  STORAGE_COLLECTOR_OPTIONS,
+  STORAGE_INSTRUMENTATIONS,
+  STORAGE_OPERATIONS_KEY,
+} from '@eleven-labs/nest-profiler-storage';
+import { GcsInstrumentation } from '@eleven-labs/nest-profiler-storage/gcs';
+import { S3Instrumentation } from '@eleven-labs/nest-profiler-storage/s3';
+
+import type { StorageCollectorModuleOptions } from '@eleven-labs/nest-profiler-storage';
+import type { StorageCollectorModuleAsyncOptions } from '@eleven-labs/nest-profiler-storage';
+import type { StorageCaptureOptions } from '@eleven-labs/nest-profiler-storage';
+import type { StorageInstrumentation } from '@eleven-labs/nest-profiler-storage';
+import type { StorageOperation, StorageOperationEntry } from '@eleven-labs/nest-profiler-storage';
+import type {
+  StorageCaptureInput,
+  StorageCallInput,
+  StorageCallResult,
+} from '@eleven-labs/nest-profiler-storage';
+```
+
+`STORAGE_COLLECTOR_OPTIONS` is the DI token of the resolved options and `STORAGE_INSTRUMENTATIONS` the one of the installed instrumentations; `STORAGE_OPERATIONS_KEY` is the key the entries are stored under in `profile.collectors`.
+
+## StorageCollectorModuleOptions
+
+<AutoTypeTable
+  path="packages/nest-profiler-storage/src/storage-collector.constants.ts"
+  name="StorageCollectorModuleOptions"
+/>
+
+A storage call carries no status code, so `error` rests on the call having thrown — take over with `classify` when an error is expected. See [What counts as an error](/docs/packages/nest-profiler/error-classification).
+
+```ts title="profiling/profiling.module.ts"
+StorageCollectorModule.forRoot({ instrumentations: [GcsInstrumentation] });
+```
+
+Drive the options from `ConfigService` (or any provider) with `forRootAsync()` — it resolves option _values_ only, not `enabled` nor `instrumentations`, so behind the runtime gate wrap it in `ConditionalModule.registerWhen(...)` as usual (see [Enabling and disabling the profiler](/docs/packages/nest-profiler/configuration#enabling-and-disabling-the-profiler)):
+
+```ts
+import { ConfigService } from '@nestjs/config';
+
+StorageCollectorModule.forRootAsync({
+  instrumentations: [S3Instrumentation],
+  inject: [ConfigService],
+  useFactory: (config: ConfigService) => ({
+    captureContent: config.get<boolean>('profiler.storageContent') ?? false,
+  }),
+});
+```
+
+## StorageCaptureOptions
+
+<AutoTypeTable
+  path="packages/nest-profiler-storage/src/storage-collector.constants.ts"
+  name="StorageCaptureOptions"
+/>
+
+## StorageProfilerRecorder
+
+Records storage calls into the active profile. `track(call, run, describe?)` runs `run`, times it and records its outcome, with the details `describe` reads from the result; the result is returned and an error re-thrown untouched. `capture(input)` records a call that already happened. `isRecording()` says whether a call issued now would be recorded — an instrumentation checks it first to leave every other call exactly as the application made it. All three are no-ops outside a profiled context.
+
+## StorageInstrumentation
+
+`install(recorder: StorageProfilerRecorder): void | Promise<void>` is called once at application bootstrap. A failing instrumentation is logged and skipped; the others are still installed.
+
+## StorageOperationEntry
+
+One row of the **Storage** panel.
+
+<AutoTypeTable
+  path="packages/nest-profiler-storage/src/storage-operation.interface.ts"
+  name="StorageOperationEntry"
+/>
+
+## See also
+
+- [Package guide](/docs/packages/nest-profiler-storage) - profile the object-storage calls your application makes.

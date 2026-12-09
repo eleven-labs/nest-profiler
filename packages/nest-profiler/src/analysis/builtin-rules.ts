@@ -13,6 +13,7 @@ const DEFAULT_CHATTY_THRESHOLD: Record<string, number> = {
   http: 10,
   rabbitmq: 10,
   pubsub: 10,
+  storage: 20,
 };
 const DEFAULT_CHATTY_FALLBACK = 20;
 
@@ -25,6 +26,7 @@ const NPLUSONE_SUBJECT: Record<string, string> = {
   http: 'request',
   rabbitmq: 'message',
   pubsub: 'message',
+  storage: 'operation',
 };
 const DEFAULT_NPLUSONE_SUBJECT = 'query';
 

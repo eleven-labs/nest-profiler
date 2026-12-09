@@ -19,6 +19,7 @@
       "@eleven-labs/nest-profiler-validator",
       "@eleven-labs/nest-profiler-rabbitmq",
       "@eleven-labs/nest-profiler-pubsub",
+      "@eleven-labs/nest-profiler-storage",
       "@eleven-labs/nest-profiler-routes"
     ]
   ],

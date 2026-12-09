@@ -10,22 +10,23 @@ Detection confidence:
 
 ## Matrix
 
-| Consumer dependency (signal)                | Confidence                                     | Collector package                          | Family reference            |
-| ------------------------------------------- | ---------------------------------------------- | ------------------------------------------ | --------------------------- |
-| `typeorm` + `@nestjs/typeorm`               | hard                                           | `@eleven-labs/nest-profiler-typeorm`       | `collectors-orm.md`         |
-| `@mikro-orm/core` + `@mikro-orm/nestjs`     | hard                                           | `@eleven-labs/nest-profiler-mikro-orm`     | `collectors-orm.md`         |
-| `mongoose` + `@nestjs/mongoose`             | hard                                           | `@eleven-labs/nest-profiler-mongoose`      | `collectors-orm.md`         |
-| `@nestjs/axios` / `axios` (any HTTP client) | optional                                       | `@eleven-labs/nest-profiler-http`          | `collectors-http.md`        |
-| `class-validator` / `nestjs-zod`            | heuristic (deliberately not a peer)            | `@eleven-labs/nest-profiler-validator`     | `collectors-validator.md`   |
-| `@nestjs/config`                            | hard                                           | `@eleven-labs/nest-profiler-config`        | `collectors-config-auth.md` |
-| `@nestjs/passport` / `@nestjs/jwt`          | heuristic (dependency-free)                    | `@eleven-labs/nest-profiler-auth`          | `collectors-config-auth.md` |
-| `@nestjs/cache-manager`                     | hard                                           | `@eleven-labs/nest-profiler-cache`         | `collectors-simple.md`      |
-| `@nestjs/graphql` + `graphql`               | hard (`graphql`), optional (`@nestjs/graphql`) | `@eleven-labs/nest-profiler-graphql`       | `collectors-simple.md`      |
-| `nest-commander`                            | optional                                       | `@eleven-labs/nest-profiler-commander`     | `collectors-simple.md`      |
-| `@golevelup/nestjs-rabbitmq` + `amqplib`    | optional                                       | `@eleven-labs/nest-profiler-rabbitmq`      | `collectors-simple.md`      |
-| `@google-cloud/pubsub`                      | hard                                           | `@eleven-labs/nest-profiler-pubsub`        | `collectors-simple.md`      |
-| `@nestjs/event-emitter`                     | hard                                           | `@eleven-labs/nest-profiler-event-emitter` | `collectors-simple.md`      |
-| _(any REST/GraphQL/microservice/CLI app)_   | always available (opt-in panel)                | `@eleven-labs/nest-profiler-routes`        | `collectors-simple.md`      |
+| Consumer dependency (signal)                   | Confidence                                     | Collector package                          | Family reference            |
+| ---------------------------------------------- | ---------------------------------------------- | ------------------------------------------ | --------------------------- |
+| `typeorm` + `@nestjs/typeorm`                  | hard                                           | `@eleven-labs/nest-profiler-typeorm`       | `collectors-orm.md`         |
+| `@mikro-orm/core` + `@mikro-orm/nestjs`        | hard                                           | `@eleven-labs/nest-profiler-mikro-orm`     | `collectors-orm.md`         |
+| `mongoose` + `@nestjs/mongoose`                | hard                                           | `@eleven-labs/nest-profiler-mongoose`      | `collectors-orm.md`         |
+| `@nestjs/axios` / `axios` (any HTTP client)    | optional                                       | `@eleven-labs/nest-profiler-http`          | `collectors-http.md`        |
+| `class-validator` / `nestjs-zod`               | heuristic (deliberately not a peer)            | `@eleven-labs/nest-profiler-validator`     | `collectors-validator.md`   |
+| `@nestjs/config`                               | hard                                           | `@eleven-labs/nest-profiler-config`        | `collectors-config-auth.md` |
+| `@nestjs/passport` / `@nestjs/jwt`             | heuristic (dependency-free)                    | `@eleven-labs/nest-profiler-auth`          | `collectors-config-auth.md` |
+| `@nestjs/cache-manager`                        | hard                                           | `@eleven-labs/nest-profiler-cache`         | `collectors-simple.md`      |
+| `@nestjs/graphql` + `graphql`                  | hard (`graphql`), optional (`@nestjs/graphql`) | `@eleven-labs/nest-profiler-graphql`       | `collectors-simple.md`      |
+| `nest-commander`                               | optional                                       | `@eleven-labs/nest-profiler-commander`     | `collectors-simple.md`      |
+| `@golevelup/nestjs-rabbitmq` + `amqplib`       | optional                                       | `@eleven-labs/nest-profiler-rabbitmq`      | `collectors-simple.md`      |
+| `@google-cloud/pubsub`                         | hard                                           | `@eleven-labs/nest-profiler-pubsub`        | `collectors-simple.md`      |
+| `@google-cloud/storage` / `@aws-sdk/client-s3` | optional                                       | `@eleven-labs/nest-profiler-storage`       | `collectors-simple.md`      |
+| `@nestjs/event-emitter`                        | hard                                           | `@eleven-labs/nest-profiler-event-emitter` | `collectors-simple.md`      |
+| _(any REST/GraphQL/microservice/CLI app)_      | always available (opt-in panel)                | `@eleven-labs/nest-profiler-routes`        | `collectors-simple.md`      |
 
 ## Install and placement
 

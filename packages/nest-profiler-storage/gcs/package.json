@@ -1,0 +1,5 @@
+{
+  "main": "../dist/gcs/index.js",
+  "types": "../dist/gcs/index.d.ts",
+  "sideEffects": false
+}
